@@ -34,12 +34,26 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
 target_link_libraries(${CMAKE_PROJECT_NAME}
     # List libraries link to the target library
     spdlog
+    mbedcrypto
     android
     log)
 
 
 add_library(spdlog STATIC IMPORTED)
 set_target_properties(spdlog PROPERTIES IMPORTED_LOCATION
-    ${PROJECT_SOURCE_DIR}/../libs/spdlog/build/${ANDROID_ABI}/libspdlog.a)
+    ${PROJECT_SOURCE_DIR}/../../../../../libs/spdlog/build/${ANDROID_ABI}/libspdlog.a)
+
+add_library(mbedcrypto SHARED IMPORTED)
+set_target_properties(mbedcrypto PROPERTIES IMPORTED_LOCATION
+    ${PROJECT_SOURCE_DIR}/../nativeLibs/${ANDROID_ABI}/libmbedcrypto.so)
+
 target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC
-    ${PROJECT_SOURCE_DIR}/../libs/spdlog/spdlog/include)
+    ${PROJECT_SOURCE_DIR}/../../../../../libs/spdlog/spdlog/include
+    ${PROJECT_SOURCE_DIR}/../../../../../libs/mbedtls/mbedtls/include
+    )
+
+
+target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC
+    /Users/joe/Projects/rpo/libs/spdlog/spdlog/include
+    /Users/joe/Projects/rpo/libs/mbedtls/mbedtls/include)
+
