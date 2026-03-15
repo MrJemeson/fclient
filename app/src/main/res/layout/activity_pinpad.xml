@@ -12,7 +12,11 @@
         android:orientation="vertical"
         tools:layout_editor_absoluteX="0dp"
         tools:layout_editor_absoluteY="0dp">
-
+        <TextView android:id="@+id/txtAmount"
+            android:textSize="20dp"
+            android:textAlignment="center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -20,6 +24,11 @@
             android:layout_marginTop="200dp"
             android:textAlignment="center"
             android:textSize="20dp" />
+        <TextView android:id="@+id/txtPtc"
+            android:textSize="16dp"
+            android:textAlignment="center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <TextView android:id="@+id/textView"
             android:text=""

@@ -19,10 +19,13 @@ import android.widget.Toast;
 import org.apache.commons.codec.DecoderException;
 import org.apache.commons.codec.binary.Hex;
 
+import java.util.Objects;
+
 import ru.iu3.fclient.databinding.ActivityMainBinding;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements TransactionEvents{
     ActivityResultLauncher activityResultLauncher;
+    String pin;
 
     // Used to load the 'fclient' library on application startup.
     static {
@@ -44,17 +47,24 @@ public class MainActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == Activity.RESULT_OK) {
                         Intent data = result.getData();
-                        // обработка результата
-                        String pin = data.getStringExtra("pin");
-                        Log.d("TAG", "onCreate: ");
-                        Toast.makeText(MainActivity.this, pin, Toast.LENGTH_SHORT).show();
+                        pin = data.getStringExtra("pin");
+                        synchronized (MainActivity.this) {
+                            MainActivity.this.notifyAll();
+                        }
                     }
                 });
     }
 
     public void onClickButton(View view) {
-        Intent it = new Intent(this, PinpadActivity.class);
-        activityResultLauncher.launch(it);
+        new Thread(()-> {
+            try {
+                byte[] trd = stringToHex("9F0206000000000100");
+                boolean res = transaction(trd);
+                Log.d("TAG", String.valueOf(res));
+            } catch (Exception ex) {
+                Log.d("ERROR", ex.getMessage());
+            }
+        }).start();
     }
 
     public static byte[] stringToHex(String s)
@@ -71,6 +81,28 @@ public class MainActivity extends AppCompatActivity {
         return hex;
     }
 
+    @Override
+    public String enterPin(int ptc, String amount) {
+        pin = "";
+        Intent it = new Intent(this, PinpadActivity.class);
+        it.putExtra("ptc", ptc);
+        it.putExtra("amount", amount);
+        synchronized (MainActivity.this) {
+            activityResultLauncher.launch(it);
+            try {
+                MainActivity.this.wait();
+            } catch (Exception ex) {
+                Log.d("ERROR", Objects.requireNonNull(ex.getMessage()));
+            }
+        }
+        return pin;
+    }
+
+    @Override
+    public void transactionResult(boolean result) {
+        runOnUiThread(()-> Toast.makeText(MainActivity.this, result ? "ok" : "failed", Toast.LENGTH_SHORT).show());
+    }
+
     /**
      * A native method that is implemented by the 'fclient' native library,
      * which is packaged with this application.
@@ -82,4 +114,5 @@ public class MainActivity extends AppCompatActivity {
     public static native byte[] encrypt(byte[] key, byte[] data);
 
     public static native byte[] decrypt(byte[] key, byte[] data);
+    public native boolean transaction(byte[] trd);
 }
